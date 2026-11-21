@@ -18,7 +18,6 @@ struct SubscriptionEditor: View {
         var paymentMethod = ""
         var lastFour = ""
         var account = ""
-        var password = ""
         var notes = ""
     }
 
@@ -32,9 +31,6 @@ struct SubscriptionEditor: View {
     @State private var screen: Screen
     @State private var goingBack = false
     @State private var draft: Draft
-    @State private var previousPassword: String?
-    @State private var showPassword = false
-    @State private var passwordLoaded: Bool
     @State private var showDelete = false
     @State private var hoveredEntry: String?
     @State private var deleteEntry: String?
@@ -76,7 +72,6 @@ struct SubscriptionEditor: View {
         }
         _draft = State(initialValue: draft)
         _screen = State(initialValue: item == nil ? .services : startsAtTopups ? .topups : .details)
-        _passwordLoaded = State(initialValue: item == nil)
     }
 
     private var item: Subscription? { store.subscriptions.first { $0.id == subscriptionID } }
@@ -149,14 +144,6 @@ struct SubscriptionEditor: View {
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { popupHeight = $0 }
                     .offset(x: max(4, min(x, geometry.size.width - width - 4)), y: y)
                 }
-            }
-        }
-        .task {
-            guard let subscriptionID, !passwordLoaded else { return }
-            attempt {
-                previousPassword = try PasswordStore.read(subscriptionID)
-                draft.password = previousPassword ?? ""
-                passwordLoaded = true
             }
         }
         .task(id: errorCount) {
@@ -323,16 +310,6 @@ struct SubscriptionEditor: View {
                             PanelInput(title: "form.account", text: $draft.account)
                                 .frame(minHeight: 19.5)
                                 .padding(.horizontal, 12).padding(.vertical, 7)
-                            PanelDivider()
-                            HStack(spacing: 0) {
-                                PanelInput(title: "form.password", text: $draft.password, secure: !showPassword)
-                                PanelIconButton(title: showPassword ? "form.hidePassword" : "form.showPassword",
-                                                symbol: showPassword ? "eye.slash" : "eye", size: 24) {
-                                    showPassword.toggle()
-                                }
-                            }
-                            .textFieldStyle(.plain)
-                            .padding(.horizontal, 12).padding(.vertical, 7)
                         }
                     }
 
@@ -382,7 +359,6 @@ struct SubscriptionEditor: View {
                                 .frame(maxWidth: .infinity, minHeight: 33)
                         }
                         .buttonStyle(PanelButtonStyle(kind: .primary))
-                        .disabled(!passwordLoaded)
                     }
                 }
             }
@@ -611,8 +587,7 @@ struct SubscriptionEditor: View {
         item.notes = draft.notes.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
         item.updatedAt = .now
         attempt {
-            try store.saveSubscription(item, editing: existing != nil, previousPassword: previousPassword,
-                password: draft.password.nilIfEmpty, initialTopup: recurring ? 0 : PanelAmount.positive(initialTopup) ?? 0)
+            try store.saveSubscription(item, editing: existing != nil, initialTopup: recurring ? 0 : PanelAmount.positive(initialTopup) ?? 0)
             onBack()
         }
     }

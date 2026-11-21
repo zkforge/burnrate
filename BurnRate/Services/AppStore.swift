@@ -136,8 +136,7 @@ final class AppStore {
     }
 
     func saveSubscription(
-        _ subscription: Subscription, editing: Bool, previousPassword: String?,
-        password: String?, initialTopup: Double
+        _ subscription: Subscription, editing: Bool, initialTopup: Double
     ) throws {
         if !editing { context.insert(subscription) }
         if initialTopup > 0 {
@@ -146,8 +145,7 @@ final class AppStore {
             entry.subscription = subscription
         }
         subscription.advanceBilling(on: today)
-        let passwords: [String: String?] = password == previousPassword ? [:] : [subscription.id: password]
-        try save(passwords: passwords)
+        try save()
     }
 
     func addTopup(amount: Double, currency: String, to subscription: Subscription) throws {
@@ -193,24 +191,23 @@ final class AppStore {
 
     func delete(_ item: Subscription) throws {
         context.delete(item)
-        try save(passwords: [item.id: nil])
+        try save()
     }
 
     func clear() throws {
-        let passwords: [String: String?] = Dictionary(uniqueKeysWithValues: subscriptions.map { ($0.id, nil) })
         let storedFavorites = try context.fetch(FetchDescriptor<PresetFavorite>())
         for item in subscriptions { context.delete(item) }
         for favorite in storedFavorites { context.delete(favorite) }
-        try save(passwords: passwords)
+        try save()
     }
 
-    func makeBackup(includePasswords: Bool) throws -> Backup {
-        let items = try subscriptions.map { item in
+    func makeBackup() -> Backup {
+        let items = subscriptions.map { item in
             Backup.Item(
                 id: item.id, name: item.name, iconKey: item.iconKey, sortOrder: item.sortOrder,
                 amount: item.amount, currency: item.currency, cycle: item.cycle, billingType: item.billingType,
                 tier: item.tier, nextBilling: item.nextBilling, paymentChannel: item.paymentChannel,
-                account: item.account, password: includePasswords ? try PasswordStore.read(item.id) : nil,
+                account: item.account,
                 notes: item.notes, isPinned: item.isPinned ? 1 : 0, autoRenew: item.autoRenew ? 1 : 0,
                 startDate: item.startDate, totalSpentOverride: item.totalSpentOverride,
                 createdAt: Backup.timestamp(item.createdAt), updatedAt: Backup.timestamp(item.updatedAt)
@@ -243,7 +240,6 @@ final class AppStore {
         let existing = Dictionary(uniqueKeysWithValues: subscriptions.map { ($0.id, $0) })
         let incoming = Set(backup.subscriptions.map(\.id))
         let deposits = Dictionary(uniqueKeysWithValues: subscriptions.flatMap(\.topups).map { ($0.id, $0) })
-        var passwords: [String: String?] = [:]
         var restored: [String: Subscription] = [:]
         let storedFavorites = try context.fetch(FetchDescriptor<PresetFavorite>())
         let rateRows = legacyRates == nil ? [] : try context.fetch(FetchDescriptor<ExchangeRateCache>())
@@ -281,9 +277,6 @@ final class AppStore {
             item.updatedAt = Backup.parseTimestamp(row.updatedAt) ?? createdAt
             item.advanceBilling(on: today)
             restored[row.id] = item
-            if let password = row.password, !password.isEmpty {
-                passwords.updateValue(password, forKey: row.id)
-            }
         }
 
         for row in backup.topups {
@@ -306,7 +299,6 @@ final class AppStore {
                 if let id = entry.subscription?.id, incoming.contains(id) { context.delete(entry) }
             }
             for item in subscriptions where !incoming.contains(item.id) {
-                passwords.updateValue(nil, forKey: item.id)
                 context.delete(item)
             }
         }
@@ -330,7 +322,7 @@ final class AppStore {
             }
         }
 
-        try save(passwords: passwords)
+        try save()
         if replacing {
             for key in ["display_currency", "sort_by", "tray_display"] { defaults.removeObject(forKey: key) }
         }
@@ -349,26 +341,11 @@ final class AppStore {
         }
     }
 
-    private func save(passwords: [String: String?] = [:]) throws {
-        var previous: [String: String?] = [:]
+    private func save() throws {
         do {
-            for (id, value) in passwords {
-                let old = try PasswordStore.read(id)
-                if old != value {
-                    try PasswordStore.write(value, for: id)
-                    previous.updateValue(old, forKey: id)
-                }
-            }
             try context.save()
         } catch {
             context.rollback()
-            for (id, old) in previous {
-                do {
-                    try PasswordStore.write(old, for: id)
-                } catch {
-                    logger.error("Could not roll back a Keychain change: \(error.localizedDescription, privacy: .public)")
-                }
-            }
             throw error
         }
         try reload()

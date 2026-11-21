@@ -41,7 +41,7 @@ struct PanelPreview: View {
                     item.isPinned = true
                     item.account = "sample@example.invalid"
                 }
-                try store.saveSubscription(item, editing: false, previousPassword: nil, password: nil, initialTopup: prepaid ? 25 : 0)
+                try store.saveSubscription(item, editing: false, initialTopup: prepaid ? 25 : 0)
                 if prepaid { try store.addTopup(amount: 10, currency: item.currency, to: item) }
             }
             try store.toggleFavorite("ChatGPT")

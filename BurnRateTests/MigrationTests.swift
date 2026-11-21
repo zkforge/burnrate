@@ -36,10 +36,8 @@ struct MigrationTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let store = try AppStore(container: container, defaults: defaults, migrateOnLaunch: false)
-        var legacy = try Backup.decode(Data(oldJSON.utf8))
-        #expect(legacy.subscriptions.first?.password == "fixture")
-        // Use an in-memory library and avoid writing fixture credentials to the login Keychain.
-        legacy.subscriptions[0].password = nil
+        // Old backups may carry a password; it is ignored on import.
+        let legacy = try Backup.decode(Data(oldJSON.utf8))
         try store.restore(legacy)
         let item = try #require(store.subscriptions.first)
         #expect(item.id == "native-old")
@@ -54,14 +52,14 @@ struct MigrationTests {
         #expect(defaults.string(forKey: "sort_by") == "manual")
         #expect(defaults.string(forKey: "tray_display") == "daily")
         #expect(defaults.string(forKey: "language") == nil)
-        let exported = try store.makeBackup(includePasswords: false).encode()
+        let exported = try store.makeBackup().encode()
         #expect(String(decoding: exported, as: UTF8.self).contains("\"subscription_id\""))
         #expect(!String(decoding: exported, as: UTF8.self).contains("\"password\""))
         let decoded = try Backup.decode(exported)
         try store.restore(decoded)
         #expect(store.subscriptions.count == 1)
         #expect(store.subscriptions.first?.topups.count == 1)
-        #expect(try store.makeBackup(includePasswords: false).topups.first?.note == "deposit note")
+        #expect(store.makeBackup().topups.first?.note == "deposit note")
     }
 
     @Test func legacyPathUsesTheAccountHome() {
@@ -132,15 +130,13 @@ struct MigrationTests {
         let original = try Data(contentsOf: url)
         let walURL = directory.appending(path: "burnrate.db-wal")
         let wal = try Data(contentsOf: walURL)
-        var legacy = try LegacyDatabase.read(url)
+        let legacy = try LegacyDatabase.read(url)
         #expect(try Data(contentsOf: url) == original)
         #expect(try Data(contentsOf: walURL) == wal)
         #expect(legacy.backup.subscriptions.map(\.id) == ["b", "a"])
         #expect(legacy.backup.subscriptions.map(\.sortOrder) == [1, 2])
         #expect(legacy.backup.topups.first?.subscriptionId == "a")
-        #expect(legacy.backup.subscriptions.last?.password == "fixture")
         #expect(legacy.rates.first?.rate == 0.9)
-        legacy.backup.subscriptions[1].password = nil
 
         let container = try ModelContainer(for: Subscription.self, Topup.self, PresetFavorite.self, ExchangeRateCache.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true))

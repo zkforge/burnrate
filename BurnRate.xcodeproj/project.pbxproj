@@ -35,7 +35,6 @@
 		E6D7CF23F5AEC8E156062E21 /* PanelPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72BC3F520D14BBA4725535D /* PanelPreviews.swift */; };
 		E8EFC7EDF8565A9982D79AAB /* EditorPickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = F066F7811FD4244EA6804349 /* EditorPickers.swift */; };
 		EF399A9005FB3DCE068D4FB6 /* ServiceIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9C642CDEEA92D79F19D2A2 /* ServiceIcon.swift */; };
-		F12FE694599C7869F5D1076E /* PasswordStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52D84809EFFD4FB3AD90AD30 /* PasswordStore.swift */; };
 		F1DD552550CE723195D63CC9 /* PanelInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E4B9B56D45E39BA5FBCB978 /* PanelInteraction.swift */; };
 		F3E33E7459ADA57F1F90C382 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9336FF983EC61CCE041B8569 /* Backup.swift */; };
 		FA528A15A06033F5C5F97200 /* LegacyDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = F15518FAE64320C9A9F3E4E9 /* LegacyDatabase.swift */; };
@@ -63,7 +62,6 @@
 		2F29FE876C5B4D38F8926A05 /* SubscriptionRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionRows.swift; sourceTree = "<group>"; };
 		3D08B91384B682469F1F6BD9 /* LobeHub-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "LobeHub-LICENSE.txt"; sourceTree = "<group>"; };
 		4E1357864FDB5CFEEEE2F293 /* Subscription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Subscription.swift; sourceTree = "<group>"; };
-		52D84809EFFD4FB3AD90AD30 /* PasswordStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordStore.swift; sourceTree = "<group>"; };
 		5810A5197A54AB1546E861D1 /* MigrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MigrationTests.swift; sourceTree = "<group>"; };
 		67C764B6D1358BC2F2CE1C4B /* SubscriptionEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionEditor.swift; sourceTree = "<group>"; };
 		6ADF26150068DF252869676B /* BillingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BillingTests.swift; sourceTree = "<group>"; };
@@ -113,7 +111,6 @@
 				2A7B294515BA30EB11BE836A /* AppStore.swift */,
 				9336FF983EC61CCE041B8569 /* Backup.swift */,
 				F15518FAE64320C9A9F3E4E9 /* LegacyDatabase.swift */,
-				52D84809EFFD4FB3AD90AD30 /* PasswordStore.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -349,7 +346,6 @@
 				E6D7CF23F5AEC8E156062E21 /* PanelPreviews.swift in Sources */,
 				94D2EF360D7ED79133CA456E /* PanelStyle.swift in Sources */,
 				E635EE8F45647CB92C834DDA /* PanelView.swift in Sources */,
-				F12FE694599C7869F5D1076E /* PasswordStore.swift in Sources */,
 				3E65E5CD3C6DACA6DF945303 /* PresetSearch.swift in Sources */,
 				63CCD2EBB3EBF916886EAE30 /* Presets.swift in Sources */,
 				EF399A9005FB3DCE068D4FB6 /* ServiceIcon.swift in Sources */,

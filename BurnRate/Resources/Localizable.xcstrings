@@ -721,22 +721,6 @@
         }
       }
     },
-    "data.keychainError": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BurnRate could not access the Keychain."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BurnRate 无法访问钥匙串。"
-          }
-        }
-      }
-    },
     "data.legacyError %@": {
       "localizations": {
         "en": {
@@ -1281,22 +1265,6 @@
         }
       }
     },
-    "form.hidePassword": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hide password"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隐藏密码"
-          }
-        }
-      }
-    },
     "form.icon": {
       "localizations": {
         "en": {
@@ -1421,22 +1389,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加备注..."
-          }
-        }
-      }
-    },
-    "form.password": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Password"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "密码"
           }
         }
       }
@@ -1597,22 +1549,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "服务列表"
-          }
-        }
-      }
-    },
-    "form.showPassword": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show password"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示密码"
           }
         }
       }
@@ -2705,38 +2641,6 @@
         }
       }
     },
-    "settings.includePasswords": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Include passwords in the JSON backup"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 JSON 备份中包含密码"
-          }
-        }
-      }
-    },
-    "settings.includePasswordsShort": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export passwords"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导出密码"
-          }
-        }
-      }
-    },
     "settings.language": {
       "localizations": {
         "en": {
@@ -2829,22 +2733,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "打开登录项"
-          }
-        }
-      }
-    },
-    "settings.passwordExportHint": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Included passwords are written as plain text."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "备份中的密码将以明文保存。"
           }
         }
       }

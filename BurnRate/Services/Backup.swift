@@ -27,7 +27,6 @@ struct Backup: Codable {
         var nextBilling: String?
         var paymentChannel: String?
         var account: String?
-        var password: String?
         var notes: String?
         var isPinned: Int?
         var autoRenew: Int?

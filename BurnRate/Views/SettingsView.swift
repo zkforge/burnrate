@@ -14,7 +14,6 @@ struct SettingsView: View {
     @AppStorage("tray_display") private var display = MenuBarDisplay.monthly
     @AppStorage("panel_language") private var language = "en"
     @State private var loginStatus = SMAppService.mainApp.status
-    @State private var includePasswords = false
     @State private var showExporter = false
     @State private var document: BackupDocument?
     @State private var showImporter = false
@@ -68,7 +67,7 @@ struct SettingsView: View {
                         HStack(spacing: 8) {
                             transferButton(title: "settings.export", symbol: "arrow.down.to.line", status: exported) {
                                 do {
-                                    document = BackupDocument(data: try store.makeBackup(includePasswords: includePasswords).encode())
+                                    document = BackupDocument(data: try store.makeBackup().encode())
                                     showExporter = true
                                 } catch {
                                     exported = .failure
@@ -123,13 +122,6 @@ struct SettingsView: View {
                                     showImporter = true
                                 }
                             }
-                        }
-                        FieldRow(label: Text("settings.includePasswordsShort")) {
-                            PanelSwitch(title: "settings.includePasswords", isOn: $includePasswords)
-                        }
-                        if includePasswords {
-                            Text("settings.passwordExportHint").font(.system(size: 11))
-                                .foregroundStyle(PanelStyle.tertiary).padding(.horizontal, 12).padding(.bottom, 6)
                         }
                         FieldRow(label: Text("settings.launchAtLogin"), last: true) {
                             PanelSwitch(title: "settings.launchAtLogin", isOn: Binding(

@@ -209,29 +209,21 @@ struct PanelInput: View {
     let title: LocalizedStringResource
     @Binding var text: String
     var lines = 1
-    var secure = false
     var alignment: TextAlignment = .leading
     @Environment(\.renderPanelSnapshot) private var snapshot
 
     var body: some View {
         if snapshot {
-            let value = secure ? String(repeating: "•", count: text.count) : text
             Group {
                 if text.isEmpty { Text(title).foregroundStyle(PanelStyle.tertiary) }
-                else { Text(value) }
+                else { Text(text) }
             }
             .lineLimit(lines, reservesSpace: lines > 1)
             .frame(maxWidth: .infinity, alignment: alignment == .trailing ? .trailing : .leading)
         } else {
-            Group {
-                if secure {
-                    SecureField("", text: $text, prompt: Text(title).foregroundStyle(PanelStyle.tertiary))
-                } else {
-                    TextField("", text: $text, prompt: Text(title).foregroundStyle(PanelStyle.tertiary),
-                              axis: lines > 1 ? .vertical : .horizontal)
-                        .lineLimit(lines, reservesSpace: lines > 1)
-                }
-            }
+            TextField("", text: $text, prompt: Text(title).foregroundStyle(PanelStyle.tertiary),
+                      axis: lines > 1 ? .vertical : .horizontal)
+            .lineLimit(lines, reservesSpace: lines > 1)
             .textFieldStyle(.plain)
             .multilineTextAlignment(alignment)
             .accessibilityLabel(Text(title))

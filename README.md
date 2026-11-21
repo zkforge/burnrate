@@ -1,6 +1,6 @@
 # BurnRate
 
-BurnRate is a macOS menu bar app for tracking recurring subscriptions, upcoming charges, and prepaid top-ups. It shows monthly and daily spending in your preferred currency. Subscription data is stored locally in SwiftData, with passwords in the macOS Keychain.
+BurnRate is a macOS menu bar app for tracking recurring subscriptions, upcoming charges, and prepaid top-ups. It shows monthly and daily spending in your preferred currency. Subscription data is stored locally in SwiftData. BurnRate records the account for each subscription but never stores passwords.
 
 ## Build and run
 
