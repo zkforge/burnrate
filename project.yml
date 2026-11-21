@@ -1,0 +1,56 @@
+name: BurnRate
+options:
+  deploymentTarget:
+    macOS: "15.0"
+  developmentLanguage: en
+  knownRegions: [en, zh-Hans]
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    ARCHS: "$(ARCHS_STANDARD)"
+targets:
+  BurnRate:
+    type: application
+    platform: macOS
+    sources:
+      - path: BurnRate
+        excludes:
+          - Resources/Info.plist
+          - Resources/BurnRate.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.burnrate.desktop
+        MARKETING_VERSION: 0.3.0
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: BurnRate/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: BurnRate/Resources/BurnRate.entitlements
+        ENABLE_APP_SANDBOX: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - sdk: libsqlite3.tbd
+  BurnRateTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [BurnRateTests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.burnrate.desktop.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: BurnRate
+      - sdk: libsqlite3.tbd
+schemes:
+  BurnRate:
+    build:
+      targets:
+        BurnRate: all
+    test:
+      targets: [BurnRateTests]
+      environmentVariables:
+        BURNRATE_TESTING: "1"
+    run:
+      config: Debug
