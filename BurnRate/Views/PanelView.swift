@@ -5,8 +5,6 @@ struct PanelView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("display_currency") private var currency = "CNY"
     @State private var navigation: PanelNavigation
-    @State private var burn = false
-    @State private var titleHover = false
     // Panel height switches without animation so the menu bar window resizes once, not every frame.
     @State private var tall: Bool
 
@@ -75,21 +73,13 @@ struct PanelView: View {
         let rates = store.exchangeRates(for: currency)
         let overview = Overview(subscriptions: store.subscriptions, today: store.today, currency: currency, rates: rates)
         let active = location == .active
-        let canShowBurn = active && !overview.active.isEmpty
         let title: LocalizedStringResource = active ? "BurnRate" : location == .archived ? "list.tabArchived" : "list.tabPrepaid"
         let items = active ? overview.active : location == .archived ? overview.archived : overview.prepaid
 
         return VStack(spacing: 0) {
             HStack(spacing: 4) {
-                Button {
-                    withAnimation(reduceMotion ? nil : PanelStyle.ease) { burn.toggle() }
-                } label: {
-                    Text(title).font(.system(size: 14, weight: .bold)).tracking(-0.35)
-                        .foregroundStyle(canShowBurn && (burn || titleHover) ? PanelStyle.accent.opacity(burn ? 1 : 0.7) : PanelStyle.primary)
-                }
-                .buttonStyle(.plain)
-                .disabled(!canShowBurn)
-                .onHover { titleHover = $0 }
+                Text(title).font(.system(size: 14, weight: .bold)).tracking(-0.35)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if active {
                     PanelIconButton(title: "list.tabPrepaid", symbol: "wallet.bifold", count: overview.prepaid.count) { navigate(.prepaid) }
@@ -105,7 +95,7 @@ struct PanelView: View {
             .padding(.bottom, 8)
 
             if active && !items.isEmpty {
-                OverviewView(overview: overview, currency: currency, burn: burn, ratesLoading: store.ratesLoading)
+                OverviewView(overview: overview, currency: currency, ratesLoading: store.ratesLoading)
                 PanelDivider(strong: true)
             }
 

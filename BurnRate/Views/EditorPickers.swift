@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum EditorPopup: Hashable {
-    case emoji, nextBilling, startDate
+    case icon, nextBilling, startDate
 }
 
 struct EditorPopupAnchors: PreferenceKey {
@@ -96,8 +96,9 @@ struct BillingCalendar: View {
     }
 }
 
-struct EmojiGrid: View {
+struct IconPicker: View {
     let choose: (String) -> Void
+    let importImage: () -> Void
     var reset: (() -> Void)?
     @State private var category = 0
 
@@ -111,6 +112,13 @@ struct EmojiGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Button(action: importImage) {
+                Label("form.chooseIconImage", systemImage: "photo")
+                    .font(.system(size: 11)).foregroundStyle(PanelStyle.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+            }
+            .buttonStyle(PanelButtonStyle())
             if let reset {
                 Button(action: reset) {
                     Label("form.restoreDefaultIcon", systemImage: "arrow.counterclockwise")
@@ -119,8 +127,8 @@ struct EmojiGrid: View {
                         .padding(.horizontal, 10).padding(.vertical, 6)
                 }
                 .buttonStyle(PanelButtonStyle())
-                PanelDivider()
             }
+            PanelDivider()
             HStack(spacing: 2) {
                 ForEach(Self.groups.indices, id: \.self) { index in
                     Button { category = index } label: {

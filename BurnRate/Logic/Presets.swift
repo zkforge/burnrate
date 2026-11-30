@@ -9,7 +9,7 @@ struct PriceTier: Identifiable {
     var id: String { name }
 }
 
-enum ServiceCategory: String, CaseIterable {
+enum ServiceCategory: String, CaseIterable, Codable {
     case ai, dev, cloud, domain, productivity, design, entertainment, storage, communication, other
 
     var label: LocalizedStringResource {
@@ -128,6 +128,12 @@ struct ServicePreset: Identifiable {
         .init(name: "Perplexity", iconKey: "Perplexity", amount: 20, category: .ai),
         .init(name: "GitHub Copilot", iconKey: "GithubCopilot", amount: 10, category: .ai),
         .init(name: "OpenRouter", iconKey: "OpenRouter", amount: 10, billingType: .prepaid, category: .ai),
+        .init(name: "DeepSeek API", iconKey: "DeepSeek", amount: 10, billingType: .prepaid, category: .ai),
+        .init(name: "Mistral Vibe", iconKey: "Mistral", amount: 14.99, category: .ai),
+        .init(name: "Devin (Windsurf)", iconKey: "Devin", amount: 20, category: .ai),
+        .init(name: "ElevenLabs", iconKey: "ElevenLabs", amount: 6, category: .ai),
+        .init(name: "Suno", iconKey: "Suno", amount: 10, category: .ai),
+        .init(name: "v0", iconKey: "V0", amount: 30, category: .ai),
         .init(name: "Z.ai", iconKey: "ZAI", amount: 20, category: .ai),
         .init(name: "Jimeng", iconKey: "Jimeng", amount: 69, currency: "CNY", category: .ai),
         .init(name: "Codex", iconKey: "Codex", amount: 20, category: .ai),

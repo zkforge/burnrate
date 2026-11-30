@@ -250,7 +250,7 @@ private struct SubscriptionLine: View {
         HStack(spacing: 0) {
             Button(action: onTap) {
                 HStack(spacing: 10) {
-                    ServiceIcon(key: item.iconKey, name: item.name, size: 28)
+                    ServiceIcon(key: item.iconKey, name: item.name, size: 28, imageData: item.iconImage)
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 6) {
                             if item.isPinned {

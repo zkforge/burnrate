@@ -41,6 +41,8 @@ final class Subscription {
     @Attribute(.unique) var id: String
     var name: String
     var iconKey: String?
+    var iconImage: Data?
+    var categoryOverride: ServiceCategory?
     var sortOrder: Int
     var amount: Double
     var currency: String

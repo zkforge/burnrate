@@ -204,7 +204,8 @@ final class AppStore {
     func makeBackup() -> Backup {
         let items = subscriptions.map { item in
             Backup.Item(
-                id: item.id, name: item.name, iconKey: item.iconKey, sortOrder: item.sortOrder,
+                id: item.id, name: item.name, iconKey: item.iconKey,
+                iconImage: item.iconImage, categoryOverride: item.categoryOverride, sortOrder: item.sortOrder,
                 amount: item.amount, currency: item.currency, cycle: item.cycle, billingType: item.billingType,
                 tier: item.tier, nextBilling: item.nextBilling, paymentChannel: item.paymentChannel,
                 account: item.account,
@@ -259,6 +260,8 @@ final class AppStore {
             if existing[row.id] == nil { context.insert(item) }
             item.name = row.name
             item.iconKey = row.iconKey
+            item.iconImage = row.iconImage
+            item.categoryOverride = row.categoryOverride
             item.sortOrder = (replacing || existing.isEmpty ? row.sortOrder : nil) ?? nextOrder + index
             item.amount = row.amount
             item.currency = row.currency ?? "USD"

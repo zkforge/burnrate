@@ -81,54 +81,6 @@
         }
       }
     },
-    "burn.ofDaily %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "of %@/d"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日均 %@"
-          }
-        }
-      }
-    },
-    "burn.paused": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No active subscriptions"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暂无活跃订阅"
-          }
-        }
-      }
-    },
-    "burn.todayLabel": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Burned today"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日消耗"
-          }
-        }
-      }
-    },
     "calendar.month %@ %@": {
       "localizations": {
         "en": {
@@ -1009,6 +961,54 @@
         }
       }
     },
+    "form.category": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分类"
+          }
+        }
+      }
+    },
+    "form.categoryAutomatic %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic (%@)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动（%@）"
+          }
+        }
+      }
+    },
+    "form.chooseIconImage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Image…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上传图片…"
+          }
+        }
+      }
+    },
     "form.currency": {
       "localizations": {
         "en": {
@@ -1153,6 +1153,22 @@
         }
       }
     },
+    "form.editIcon": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change service icon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更换提供商图标"
+          }
+        }
+      }
+    },
     "form.editPrepaid": {
       "localizations": {
         "en": {
@@ -1165,22 +1181,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑充值"
-          }
-        }
-      }
-    },
-    "form.emojiIconTitle": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click to set emoji icon"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点击设置 Emoji 图标"
           }
         }
       }
@@ -1293,6 +1293,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用 macOS 字符检视器插入表情符号。"
+          }
+        }
+      }
+    },
+    "form.iconImageError": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read this image. Try another file."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取这张图片，请换一张。"
           }
         }
       }

@@ -18,6 +18,8 @@ struct Backup: Codable {
         var id: String
         var name: String
         var iconKey: String?
+        var iconImage: Data? = nil
+        var categoryOverride: ServiceCategory? = nil
         var sortOrder: Int?
         var amount: Double
         var currency: String?

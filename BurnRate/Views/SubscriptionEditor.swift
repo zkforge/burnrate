@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SubscriptionEditor: View {
     private enum Screen { case services, details, topups }
@@ -6,6 +7,8 @@ struct SubscriptionEditor: View {
     private struct Draft {
         var name = ""
         var iconKey: String?
+        var iconImage: Data?
+        var categoryOverride: ServiceCategory?
         var billingType = BillingType.recurring
         var amount = ""
         var currency = "USD"
@@ -39,10 +42,11 @@ struct SubscriptionEditor: View {
     @State private var amountInvalid = false
     @State private var nameInvalid = false
     @State private var errorCount = 0
-    @State private var showError = false
+    @State private var errorMessage: LocalizedStringResource?
+    @State private var showImageImporter = false
     @State private var popup: EditorPopup?
     @State private var popupHeight: CGFloat = 190
-    @State private var emojiHover = false
+    @State private var iconHover = false
 
     init(store: AppStore, subscriptionID: String? = nil, startsAtTopups: Bool = false, onBack: @escaping () -> Void) {
         self.store = store
@@ -55,6 +59,8 @@ struct SubscriptionEditor: View {
         if let item {
             draft.name = item.name
             draft.iconKey = item.iconKey
+            draft.iconImage = item.iconImage
+            draft.categoryOverride = item.categoryOverride
             draft.billingType = item.billingType
             draft.amount = Self.input(item.amount)
             draft.currency = item.currency
@@ -111,19 +117,26 @@ struct SubscriptionEditor: View {
             if let popup, let anchor = anchors[popup] {
                 GeometryReader { geometry in
                     let field = geometry[anchor]
-                    let width: CGFloat = popup == .emoji ? 220 : 196
-                    let x = popup == .emoji ? field.minX : field.maxX - width
+                    let width: CGFloat = popup == .icon ? 220 : 196
+                    let x = popup == .icon ? field.minX : field.maxX - width
                     let y = field.maxY + 6 + popupHeight <= geometry.size.height
                         ? field.maxY + 6 : max(4, field.minY - popupHeight - 6)
 
                     Color.clear.contentShape(Rectangle()).onTapGesture { self.popup = nil }
                     Group {
-                        if popup == .emoji {
-                            EmojiGrid(choose: { emoji in
+                        if popup == .icon {
+                            IconPicker(choose: { emoji in
+                                draft.iconImage = nil
                                 draft.iconKey = "emoji:" + emoji
                                 self.popup = nil
-                            }, reset: draft.iconKey?.hasPrefix("emoji:") == true ? {
-                                draft.iconKey = ServicePreset.matching(name: draft.name, iconKey: nil)?.iconKey
+                            }, importImage: {
+                                self.popup = nil
+                                showImageImporter = true
+                            }, reset: draft.iconImage != nil || draft.iconKey?.hasPrefix("emoji:") == true ? {
+                                draft.iconImage = nil
+                                if draft.iconKey?.hasPrefix("emoji:") == true {
+                                    draft.iconKey = ServicePreset.matching(name: draft.name, iconKey: nil)?.iconKey
+                                }
                                 self.popup = nil
                             } : nil)
                         } else {
@@ -146,11 +159,16 @@ struct SubscriptionEditor: View {
                 }
             }
         }
+        .fileImporter(isPresented: $showImageImporter, allowedContentTypes: [.image]) { result in
+            attempt(error: "form.iconImageError") {
+                draft.iconImage = try ServiceIcon.importImage(from: result.get())
+            }
+        }
         .task(id: errorCount) {
             guard errorCount > 0 else { return }
             do {
                 try await Task.sleep(for: .seconds(2))
-                showError = false
+                errorMessage = nil
             } catch { }
         }
     }
@@ -166,11 +184,12 @@ struct SubscriptionEditor: View {
                     HStack(spacing: 10) {
                         Button {
                             popupHeight = 190
-                            popup = .emoji
+                            popup = .icon
                         } label: {
-                            ServiceIcon(key: draft.iconKey, name: draft.name.isEmpty ? "?" : draft.name, size: 36)
+                            ServiceIcon(key: draft.iconKey, name: draft.name.isEmpty ? "?" : draft.name, size: 36,
+                                imageData: draft.iconImage)
                                 .overlay {
-                                    if emojiHover {
+                                    if iconHover {
                                         Image(systemName: "pencil").font(.system(size: 14, weight: .semibold))
                                             .foregroundStyle(.white).frame(width: 36, height: 36)
                                             .background(.black.opacity(0.45), in: .rect(cornerRadius: 11))
@@ -178,10 +197,10 @@ struct SubscriptionEditor: View {
                                 }
                         }
                         .buttonStyle(.plain)
-                        .onHover { emojiHover = $0 }
-                        .help(Text("form.emojiIconTitle"))
-                        .accessibilityLabel(Text("form.emojiIconTitle"))
-                        .anchorPreference(key: EditorPopupAnchors.self, value: .bounds) { [.emoji: $0] }
+                        .onHover { iconHover = $0 }
+                        .help(Text("form.editIcon"))
+                        .accessibilityLabel(Text("form.editIcon"))
+                        .anchorPreference(key: EditorPopupAnchors.self, value: .bounds) { [.icon: $0] }
 
                         PanelTextField(title: "form.name", text: $draft.name, invalid: nameInvalid)
                             .onChange(of: draft.name) { nameInvalid = false }
@@ -213,6 +232,13 @@ struct SubscriptionEditor: View {
                     VStack(spacing: 6) {
                         SectionLabel(title: "form.pricingSection")
                         FieldCard {
+                            FieldRow(label: Text("form.category")) {
+                                PanelSelect(title: "form.category", values: [nil] + ServiceCategory.allCases.map(Optional.some),
+                                    selection: $draft.categoryOverride) { category in
+                                    category.map { Text($0.label) }
+                                        ?? Text("form.categoryAutomatic \(Text((preset?.category ?? .other).label))")
+                                }
+                            }
                             FieldRow(label: Text("form.billingType")) {
                                 PanelSegments(values: BillingType.allCases, selection: $draft.billingType) {
                                     Text($0 == .recurring ? "form.billingRecurring" : "form.billingPrepaid")
@@ -326,8 +352,8 @@ struct SubscriptionEditor: View {
             .scrollIndicators(.visible)
 
             VStack(spacing: 8) {
-                if showError {
-                    Text("form.saveError").font(.system(size: 12)).foregroundStyle(PanelStyle.danger)
+                if let errorMessage {
+                    Text(errorMessage).font(.system(size: 12)).foregroundStyle(PanelStyle.danger)
                 }
                 HStack(spacing: 8) {
                     if showDelete, let item {
@@ -402,7 +428,7 @@ struct SubscriptionEditor: View {
 
         return VStack(spacing: 0) {
             HStack(spacing: 10) {
-                ServiceIcon(key: draft.iconKey, name: draft.name, size: 36)
+                ServiceIcon(key: draft.iconKey, name: draft.name, size: 36, imageData: draft.iconImage)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(draft.name).fontWeight(.medium).lineLimit(1)
                     Group {
@@ -453,7 +479,7 @@ struct SubscriptionEditor: View {
                             }
                         }
                     }
-                    if showError { Text("form.saveError").font(.system(size: 12)).foregroundStyle(PanelStyle.danger) }
+                    if let errorMessage { Text(errorMessage).font(.system(size: 12)).foregroundStyle(PanelStyle.danger) }
                 }
                 .padding(.horizontal, 12).padding(.bottom, 8)
             }
@@ -548,9 +574,12 @@ struct SubscriptionEditor: View {
         amount.formatted(.number.grouping(.never).precision(.significantDigits(1...17)).locale(Locale(identifier: "en_US")))
     }
 
-    private func attempt(_ action: () throws -> Void) {
-        do { try action() } catch {
-            showError = true
+    private func attempt(error message: LocalizedStringResource = "form.saveError", _ action: () throws -> Void) {
+        do {
+            try action()
+            errorMessage = nil
+        } catch {
+            errorMessage = message
             errorCount += 1
         }
     }
@@ -571,6 +600,8 @@ struct SubscriptionEditor: View {
         )
         item.name = name
         item.iconKey = draft.iconKey
+        item.iconImage = draft.iconImage
+        item.categoryOverride = draft.categoryOverride
         item.billingType = draft.billingType
         item.amount = amount
         item.currency = draft.currency

@@ -13,7 +13,6 @@ struct PanelMoney: View {
 struct OverviewView: View {
     let overview: Overview
     let currency: String
-    let burn: Bool
     let ratesLoading: Bool
     @Environment(\.renderPanelSnapshot) private var snapshot
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -56,14 +55,6 @@ struct OverviewView: View {
 
             if !overview.categories.isEmpty {
                 categoryBar
-            }
-        }
-        .opacity(burn ? 0 : 1)
-        .accessibilityHidden(burn)
-        .overlay {
-            if burn {
-                BurnCounter(daily: overview.daily, currency: currency)
-                    .transition(.scale(scale: 0.97).combined(with: .opacity))
             }
         }
         .onAppear {
@@ -161,87 +152,6 @@ private struct CategoryLegend: Layout {
             let frame = CGRect(origin: CGPoint(x: x, y: y), size: size)
             x += size.width + 10
             return frame
-        }
-    }
-}
-
-private struct BurnCounter: View {
-    let daily: Double
-    let currency: String
-    @Environment(\.locale) private var locale
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
-            let date = timeline.date
-            let progress = Billing.dayProgress(at: date)
-            let digits = daily >= 1 ? min(12, Int(log10(daily)) + 1) : 1
-            VStack(alignment: .leading, spacing: 1) {
-                Spacer(minLength: 0)
-                if daily > 0 {
-                    Text("burn.todayLabel").font(.system(size: 11)).foregroundStyle(PanelStyle.muted)
-                }
-                HStack {
-                    HStack(spacing: 0) {
-                        let places = currency == "JPY" || currency == "KRW" ? 0 : 2
-                        let symbol = DisplayFormat.money(0, currency, locale: locale).filter { !$0.isNumber }
-                        Text(symbol).padding(.trailing, 2)
-                        ForEach(0..<(digits + places), id: \.self) { index in
-                            let place = digits - index - 1
-                            if place == -1 {
-                                Text(locale.decimalSeparator ?? ".")
-                            } else if place >= 0, place < digits - 1, (place + 1).isMultiple(of: 3) {
-                                Text(locale.groupingSeparator ?? ",")
-                            }
-                            let shifted = daily * progress / pow(10, Double(place))
-                            let raw = shifted.truncatingRemainder(dividingBy: 10)
-                            let position = index == digits + places - 1 ? raw : floor(raw)
-                            VStack(spacing: 0) {
-                                ForEach(0...10, id: \.self) { digit in
-                                    Text(String(digit % 10)).frame(height: 46)
-                                }
-                            }
-                            .offset(y: -46 * position)
-                            .frame(height: 46, alignment: .top)
-                            .clipped()
-                            .opacity(place > 0 && shifted < 1 ? 0.32 : 1)
-                        }
-                    }
-                    .font(.system(size: 36, weight: .bold)).monospacedDigit()
-                    .minimumScaleFactor(0.55)
-                    .shadow(color: PanelStyle.amber.opacity(0.12), radius: 12)
-                    Spacer(minLength: 5)
-                    if daily > 0 {
-                        ZStack {
-                            Circle().stroke(PanelStyle.divider, lineWidth: 3.5)
-                            Circle().trim(from: 0, to: progress)
-                                .stroke(PanelStyle.accent.opacity(0.7), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                            Text(progress.formatted(.percent.precision(.fractionLength(2)).locale(locale)))
-                                .font(.system(size: 11)).monospacedDigit().foregroundStyle(PanelStyle.tertiary)
-                        }
-                        .frame(width: 52, height: 52)
-                        .padding(.trailing, 2)
-                    }
-                }
-                Spacer(minLength: 0)
-                if daily > 0 {
-                    let time = Billing.calendar.dateComponents([.hour, .minute, .second], from: date)
-                    HStack(spacing: 5) {
-                        Text(Billing.day(date).replacingOccurrences(of: "-", with: "/") + " " +
-                             String(format: "%02d:%02d:%02d", time.hour!, time.minute!, time.second!))
-                            .monospacedDigit().foregroundStyle(PanelStyle.tertiary)
-                        Text("·")
-                        Text("burn.ofDaily \(DisplayFormat.money(daily, currency, locale: locale))")
-                    }
-                } else {
-                    Text("burn.paused")
-                }
-            }
-            .font(.system(size: 11))
-            .foregroundStyle(PanelStyle.muted)
-            .padding(.horizontal, 12)
-            .padding(.bottom, 6)
         }
     }
 }

@@ -92,7 +92,7 @@ struct DisplayTests {
 
     @Test func presetsAndSearch() {
         let presets = ServicePreset.all
-        #expect(presets.count == 83)
+        #expect(presets.count == 89)
         #expect(Set(presets.map(\.name)).count == presets.count)
         #expect(Set(presets.map(\.iconKey)).count == presets.count)
         #expect(presets.allSatisfy {
@@ -102,6 +102,10 @@ struct DisplayTests {
         #expect(ServicePreset.matching(name: "", iconKey: "Overleaf")?.tiers.map(\.name) == ["Standard", "Pro", "Student"])
         #expect(ServicePreset.matching(name: "", iconKey: "OpenRouter")?.billingType == .prepaid)
         #expect(ServicePreset.matching(name: "", iconKey: "Emby")?.tiers.last?.cycle == .yearly)
+        for name in ["DeepSeek API", "Mistral Vibe", "Devin (Windsurf)", "ElevenLabs", "Suno", "v0"] {
+            #expect(ServicePreset.search(name, favorites: []).first?.category == .ai)
+        }
+        #expect(ServicePreset.matching(name: "DeepSeek API", iconKey: nil)?.billingType == .prepaid)
         #expect(ServicePreset.search("git", favorites: ["GitHub Copilot"]).first?.name == "GitHub Copilot")
         #expect(ServicePreset.search("ntflx", favorites: []).contains { $0.name == "Netflix" })
         #expect(ServicePreset.search("娱乐", favorites: []).isEmpty ==

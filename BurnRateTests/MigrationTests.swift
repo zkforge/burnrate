@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import SQLite3
 import SwiftData
 import Testing
@@ -41,6 +41,8 @@ struct MigrationTests {
         try store.restore(legacy)
         let item = try #require(store.subscriptions.first)
         #expect(item.id == "native-old")
+        #expect(item.iconImage == nil)
+        #expect(item.categoryOverride == nil)
         #expect(item.startDate == "2026-01-23")
         #expect(item.billingType == .prepaid)
         #expect(item.isPinned)
@@ -60,6 +62,54 @@ struct MigrationTests {
         #expect(store.subscriptions.count == 1)
         #expect(store.subscriptions.first?.topups.count == 1)
         #expect(store.makeBackup().topups.first?.note == "deposit note")
+    }
+
+    @Test func customProviderDetailsSurviveSaveAndBackup() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = try #require(NSImage(named: "OpenAI")?.tiffRepresentation)
+        let imageURL = directory.appending(path: "logo.tiff")
+        try source.write(to: imageURL)
+        let image = try ServiceIcon.importImage(from: imageURL)
+        #expect(NSImage(data: image) != nil)
+        #expect(throws: CocoaError.self) {
+            try ServiceIcon.importImage(from: directory.appending(path: "missing.png"))
+        }
+
+        let configuration = ModelConfiguration(url: directory.appending(path: "BurnRate.store"))
+        let container = try ModelContainer(for: Subscription.self, Topup.self, PresetFavorite.self, ExchangeRateCache.self,
+            configurations: configuration)
+        let suite = "BurnRateTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = try AppStore(container: container, defaults: defaults, migrateOnLaunch: false)
+        let today = Billing.day(store.today)
+        let item = Subscription(name: "ChatGPT", sortOrder: 1, amount: 20, nextBilling: today, startDate: today)
+        item.iconKey = "OpenAI"
+        item.iconImage = image
+        item.categoryOverride = .storage
+        try store.saveSubscription(item, editing: false, initialTopup: 0)
+
+        let reader = try AppStore(container: ModelContainer(
+            for: Subscription.self, Topup.self, PresetFavorite.self, ExchangeRateCache.self,
+            configurations: configuration
+        ), defaults: defaults, migrateOnLaunch: false)
+        let reloaded = try #require(reader.subscriptions.first)
+        #expect(reloaded.iconImage == image)
+        #expect(reloaded.categoryOverride == .storage)
+
+        let backup = try Backup.decode(reader.makeBackup().encode())
+        try reader.restore(backup)
+        let restored = try #require(reader.subscriptions.first)
+        #expect(restored.iconKey == "OpenAI")
+        #expect(restored.iconImage == image)
+        #expect(restored.categoryOverride == .storage)
+        #expect(Overview(subscriptions: reader.subscriptions, today: reader.today, currency: "USD",
+            rates: [:]).categories.first?.category == .storage)
+        restored.categoryOverride = nil
+        #expect(Overview(subscriptions: reader.subscriptions, today: reader.today, currency: "USD",
+            rates: [:]).categories.first?.category == .ai)
     }
 
     @Test func legacyPathUsesTheAccountHome() {

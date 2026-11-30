@@ -27,7 +27,7 @@ struct Overview {
         var total = 0.0
         for item in active {
             let amount = convert(Billing.monthly(item.amount, item.cycle), from: item.currency)
-            let category = ServicePreset.matching(name: item.name, iconKey: item.iconKey)?.category ?? .other
+            let category = item.categoryOverride ?? ServicePreset.matching(name: item.name, iconKey: item.iconKey)?.category ?? .other
             byCategory[category, default: 0] += amount
             total += amount
         }
